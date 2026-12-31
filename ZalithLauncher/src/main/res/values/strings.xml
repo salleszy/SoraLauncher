@@ -18,8 +18,12 @@
   5. When removing a <string>, delete its context comment above it as well,
      and clean up any group comments whose section has become empty. This
      applies to every translated strings.xml, not only this source file.
+         
 -->
 <resources>
+    <!-- Notice shown on the home screen indicating this is an unofficial modified version -->
+    <string name="unofficial_mod_notice">SoraLauncher — Unofficial modified version based on Zalith Launcher 2</string>
+
     <string name="generic_cancel">Cancel</string>
     <string name="generic_confirm">Confirm</string>
     <string name="generic_error">Error</string>

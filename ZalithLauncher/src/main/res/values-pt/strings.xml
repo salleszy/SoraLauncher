@@ -1,5 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
+        <!-- Notice shown on the home screen indicating this is an unofficial modified version -->
+    <string name="unofficial_mod_notice">SoraLauncher — Versão modificada não oficial baseada no Zalith Launcher 2</string>
+
     <string name="generic_cancel">Cancelar</string>
     <string name="generic_confirm">Confirmar</string>
     <string name="generic_error">Erro</string>

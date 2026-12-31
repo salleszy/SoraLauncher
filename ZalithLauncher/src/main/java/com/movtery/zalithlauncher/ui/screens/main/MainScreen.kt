@@ -234,6 +234,14 @@ fun MainScreen(
                         submitError = submitError
                     )
                 }
+        Text(
+            text = stringResource(R.string.unofficial_mod_notice),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 4.dp)
+        )
 
                 TaskMenu(
                     isExpanded = isTaskMenuExpanded,
