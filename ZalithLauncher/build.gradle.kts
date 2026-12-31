@@ -15,7 +15,7 @@ plugins {
     id("com.google.devtools.ksp")
     id("kotlinx-serialization")
     id("kotlin-parcelize")
-    id("com.movtery.buildkeys")
+    //id("com.movtery.buildkeys")
 }
 
 val zalithPackageName = "com.salleszy.soralauncher"
@@ -399,15 +399,15 @@ kotlin {
     }
 }
 
-buildKeys {
-    string("OAUTH_CLIENT_ID", getKeyFromLocal("OAUTH_CLIENT_ID", ".oauth_client_id.txt", defaultOAuthClientID), true)
-    string("LAUNCHER_NAME", launcherAPPName, true)
-    string("LAUNCHER_IDENTIFIER", launcherName, true)
-    string("LAUNCHER_SHORT_NAME", launcherShortName, true)
-    string("URL_HOME", launcherUrl, true)
-    string("CURSEFORGE_API", getKeyFromLocal("CURSEFORGE_API_KEY", ".curseforge_api.txt", defaultCurseForgeApiKey), true)
-    string("BUILD_ARCH", projectArch)
-}
+//buildKeys {
+    //string("OAUTH_CLIENT_ID", getKeyFromLocal("OAUTH_CLIENT_ID", ".oauth_client_id.txt", defaultOAuthClientID), true)
+    //string("LAUNCHER_NAME", launcherAPPName, true)
+    //string("LAUNCHER_IDENTIFIER", launcherName, true)
+    //string("LAUNCHER_SHORT_NAME", launcherShortName, true)
+    //string("URL_HOME", launcherUrl, true)
+    //string("CURSEFORGE_API", getKeyFromLocal("CURSEFORGE_API_KEY", ".curseforge_api.txt", defaultCurseForgeApiKey), true)
+    //string("BUILD_ARCH", projectArch)
+//}
 
 dependencies {
     implementation(libs.androidx.core.ktx)
