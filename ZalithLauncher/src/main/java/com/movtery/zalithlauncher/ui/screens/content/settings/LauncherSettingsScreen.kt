@@ -177,7 +177,7 @@ fun LauncherSettingsScreen(
                         getRadioText = { enum ->
                             when (enum) {
                                 ColorThemeType.DYNAMIC -> stringResource(R.string.theme_color_dynamic)
-                                ColorThemeType.EMBERMIRE -> stringResource(R.string.theme_color_embermire)
+                                ColorThemeType.EMBERMIRE -> "Sora"
                                 ColorThemeType.VELVET_ROSE -> stringResource(R.string.theme_color_velvet_rose)
                                 ColorThemeType.MISTWAVE -> stringResource(R.string.theme_color_mistwave)
                                 ColorThemeType.GLACIER -> stringResource(R.string.theme_color_glacier)
