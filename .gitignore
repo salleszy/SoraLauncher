@@ -35,3 +35,8 @@ workspace/
 
 .vscode/
 
+
+# Chave de assinatura própria
+sora*.jks
+*.keystore
+sora-key*.txt

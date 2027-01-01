@@ -15,7 +15,6 @@ plugins {
     id("com.google.devtools.ksp")
     id("kotlinx-serialization")
     id("kotlin-parcelize")
-    //id("com.movtery.buildkeys")
 }
 
 val zalithPackageName = "com.movtery.zalithlauncher"
@@ -35,7 +34,8 @@ val defaultCurseForgeApiKey = project.findProperty("curseforge_api_key") as? Str
 val projectArch: String = System.getProperty("arch", "all")
 
 fun getKeyFromLocal(envKey: String, fileName: String? = null, default: String? = null): String {
-    val key = System.getenv(envKey)
+    // Um secret não configurado no GitHub chega como texto vazio
+    val key = System.getenv(envKey)?.takeIf { it.isNotBlank() }
     return key ?: fileName?.let {
         val file = File(rootDir, fileName)
         if (file.canRead() && file.isFile) file.readText() else null
@@ -44,6 +44,15 @@ fun getKeyFromLocal(envKey: String, fileName: String? = null, default: String? =
         ""
     }
 }
+
+fun asJavaString(value: String): String =
+    "\"" + value.trim().replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
+// Chave de assinatura própria: nunca deve ser enviada ao repositório
+val soraKeystore = file("sora-release.jks")
+val soraStorePassword = getKeyFromLocal("STORE_PASSWORD", ".store_password.txt", "").trim()
+val soraKeyPassword = getKeyFromLocal("KEY_PASSWORD", ".key_password.txt", soraStorePassword).trim()
+val hasSoraKeystore = soraKeystore.isFile && soraStorePassword.isNotEmpty()
 
 fun File.sha1Hex(): String {
     val digest = MessageDigest.getInstance("SHA-1")
@@ -219,10 +228,10 @@ android {
 
     signingConfigs {
         create("releaseBuild") {
-            storeFile = file("zalith_launcher.jks")
-            storePassword = getKeyFromLocal("STORE_PASSWORD", ".store_password.txt")
-            keyAlias = "movtery_zalith"
-            keyPassword = getKeyFromLocal("KEY_PASSWORD", ".key_password.txt")
+            storeFile = soraKeystore
+            storePassword = soraStorePassword
+            keyAlias = "sora"
+            keyPassword = soraKeyPassword
         }
         create("debugBuild") {
             storeFile = file("zalith_launcher_debug.jks")
@@ -240,13 +249,27 @@ android {
         versionCode = launcherVersionCode
         versionName = launcherVersionName
         manifestPlaceholders["launcher_name"] = launcherAPPName
+
+        // Lidos por BuildKeys.kt
+        mapOf(
+            "OAUTH_CLIENT_ID" to getKeyFromLocal("OAUTH_CLIENT_ID", ".oauth_client_id.txt", defaultOAuthClientID),
+            "CURSEFORGE_API" to getKeyFromLocal("CURSEFORGE_API_KEY", ".curseforge_api.txt", defaultCurseForgeApiKey),
+            "LAUNCHER_NAME" to launcherAPPName,
+            "LAUNCHER_IDENTIFIER" to launcherName,
+            "LAUNCHER_SHORT_NAME" to launcherShortName,
+            "URL_HOME" to launcherUrl,
+            "BUILD_ARCH" to projectArch
+        ).forEach { (name, value) ->
+            buildConfigField("String", name, asJavaString(value))
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("releaseBuild")
+            // Sem a sua chave, assina com a de debug: serve para testar, não para distribuir
+            signingConfig = signingConfigs.getByName(if (hasSoraKeystore) "releaseBuild" else "debugBuild")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -397,16 +420,6 @@ kotlin {
         )
     }
 }
-
-//buildKeys {
-    //string("OAUTH_CLIENT_ID", getKeyFromLocal("OAUTH_CLIENT_ID", ".oauth_client_id.txt", defaultOAuthClientID), true)
-    //string("LAUNCHER_NAME", launcherAPPName, true)
-    //string("LAUNCHER_IDENTIFIER", launcherName, true)
-    //string("LAUNCHER_SHORT_NAME", launcherShortName, true)
-    //string("URL_HOME", launcherUrl, true)
-    //string("CURSEFORGE_API", getKeyFromLocal("CURSEFORGE_API_KEY", ".curseforge_api.txt", defaultCurseForgeApiKey), true)
-    //string("BUILD_ARCH", projectArch)
-//}
 
 dependencies {
     implementation(libs.androidx.core.ktx)
